@@ -102,14 +102,56 @@ Litware identifies the following data requirements:
 
 ![Q37](/question-images/1-50/37.png)
 
-You need to ensure that processes for the bronze and silver layers run in isolation.
+### 1. Extracted Question Summary
 
-How should you configure the Apache Spark settings?
+* **Question Type:** Multiple Choice (Litware, Inc. Case Study)
+* **Requirement:** *"You need to ensure that processes for the bronze and silver layers **run in isolation**. How should you configure the Apache Spark settings?"*
+* **Options:**
+* A. **Disable high concurrency.** (Red box)
+* B. **Create a custom pool.** (`Answer: B`)
+* C. Modify the number of executors.
+* D. Set the default environment.
 
-- **A.** Disable high concurrency.
-- **B.** Create a custom pool.
-- **C.** Modify the number of executors.
-- **D.** Set the default environment.
+
+* **Visible Discrepancy:** The screenshot shows **A** boxed in red, while the bottom answer key shows **`Answer: B`**.
+
+---
+
+### 2. Correct Answer
+
+**A. Disable high concurrency.**
+
+---
+
+### 3. Verification of Visible Selection / Community Key
+
+The **red box (`A. Disable high concurrency.`)** is **Correct**, and the bottom answer key (**`Answer: B`**) is **Incorrect**.
+
+---
+
+### 4. Official Microsoft Justification
+
+Under the DP-700 domain **Implement and manage an analytics solution** (configuring Apache Spark workspace settings in Microsoft Fabric):
+
+* **Why `Disable high concurrency` is right:** In Microsoft Fabric, **high concurrency mode** allows multiple notebooks or Spark jobs run by the same user within a workspace to **share a single underlying Spark session** (to cut down session startup time and improve compute utilization). When processes share a session, they also share the Spark driver memory, JVM, and session state—meaning they are **not** isolated. **Disabling high concurrency** forces each notebook or Spark job to run in its own **dedicated, isolated Spark session**, directly ensuring that the bronze and silver layer processes run in isolation.
+* **Why `Create a custom pool` (Answer B) is wrong for this goal:** A custom Spark pool lets you define compute node sizes (Small, Medium, Large, etc.) and auto-scaling limits (min/max nodes) for workloads. However, **even if you assign workloads to a custom pool, if high concurrency is enabled, multiple jobs can still share the same Spark session inside that pool**. A custom pool controls *hardware sizing*, not *session-level isolation*.
+
+---
+
+### 5. Distractor Analysis (Why Others Are Wrong)
+
+* **B. Create a custom pool:** Configures compute sizing and node autoscaling ranges, not Spark session isolation between concurrent notebook/job runs.
+* **C. Modify the number of executors:** Adjusts parallelism and compute capacity within a Spark application, not whether two separate processes share a session.
+* **D. Set the default environment:** Defines default libraries, runtime version, and Spark configuration properties applied to new notebooks/jobs in the workspace—it does not enforce runtime session isolation.
+
+---
+
+### 6. Exam Keyword / Trap Alert
+
+In Fabric DP-700 Spark settings questions, keep these two concepts cleanly separated:
+
+* **"Run in isolation" / "separate Spark sessions" / "prevent sharing driver memory or state"** → **Disable high concurrency**.
+* **"Specific node size / autoscaling / separate compute sizing"** → **Create a custom pool**.
 
 ## Question 38
 

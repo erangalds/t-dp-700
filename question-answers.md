@@ -3453,6 +3453,81 @@ When a DP-700 Git integration question gives you a table of **item names and MB 
 ## Q64
 ![Q64](/question-images/51-100/64.png)
 
+### 1. Extracted Question Summary
+
+* **Question Type:** Multiple Choice (Question 64)
+* **Scenario:** You have a Fabric workspace containing a lakehouse named `Lakehouse1` with a table named `Table1`. You need to ensure `User1` can view **only specific rows** in `Table1`.
+* **Prompt:** *What should you do **first**?*
+* **Options:**
+* A. Create a security predicate.
+* B. **Create a function.**
+* C. Create a security policy.
+* D. Grant `User1` the `SELECT` permission for `Table1`.
+
+
+* **Visible Answer:** Boxed option **B** and `Answer: B`
+
+---
+
+### 2. Correct Answer
+
+**B. Create a function.**
+
+---
+
+### 3. Verification of Visible Selection / Community Key
+
+The visible answer (**B**) is **Correct**. Implementing Row-Level Security (RLS) on a Fabric Lakehouse SQL analytics endpoint (or Warehouse) requires creating an **inline table-valued function** (using `CREATE FUNCTION`) *before* you can reference it inside a `CREATE SECURITY POLICY` statement.
+
+---
+
+### 4. Official Microsoft Justification
+
+Under the DP-700 domain **Implement and manage an analytics solution** (configuring T-SQL Row-Level Security in Microsoft Fabric):
+
+1. **First — Create an inline table-valued function (`CREATE FUNCTION`):** This function defines the row-filtering logic (for example, matching a column value against `USER_NAME()`).
+2. **Next — Create a security policy (`CREATE SECURITY POLICY`):** Attach the function as a `FILTER PREDICATE` on `Table1` with `STATE = ON`.
+3. **Grant `SELECT` permission:** Grant `User1` read access on `Table1` (only after the RLS policy is in place so they don't temporarily see unfiltered rows).
+
+Example pattern:
+
+```sql
+-- Step 1: Create the inline table-valued function
+CREATE FUNCTION Security.tvf_securitypredicate(@UserName AS sysname)
+RETURNS TABLE
+WITH SCHEMABINDING
+AS
+RETURN SELECT 1 AS tvf_securitypredicate_result
+WHERE @UserName = USER_NAME();
+GO
+
+-- Step 2: Create the security policy using that function
+CREATE SECURITY POLICY Table1Filter
+ADD FILTER PREDICATE Security.tvf_securitypredicate(UserName)
+ON dbo.Table1
+WITH (STATE = ON);
+GO
+
+```
+
+*(Note: While **OneLake security** also offers engine-agnostic RLS roles for Lakehouses, this classic T-SQL exam question tests the SQL analytics endpoint RLS sequence.)*
+
+---
+
+### 5. Distractor Analysis (Why Others Are Wrong)
+
+* **A. Create a security predicate:** There is no standalone `CREATE SECURITY PREDICATE` statement in T-SQL. A security predicate is simply the logical role that the inline table-valued function plays once it is referenced inside `CREATE SECURITY POLICY`.
+* **C. Create a security policy:** You cannot create the security policy first because `ADD FILTER PREDICATE` requires the inline table-valued function to already exist.
+* **D. Grant `User1` the `SELECT` permission for `Table1`:** Doing this first would temporarily expose *all* rows in `Table1` to `User1` before the RLS filter is applied. Always build and enable the security function and policy before granting read access.
+
+---
+
+### 6. Exam Keyword / Trap Alert
+
+In DP-700 questions on **SQL RLS order of operations**:
+
+* **`"Create a function"`** is the exact T-SQL step (`CREATE FUNCTION`) that comes **first**.
+* **`"Create a security predicate"`** is a common phrasing trap—it describes *what the function acts as*, not a separate T-SQL object you create before the function.
 
 ## Q65
 ![Q65](/question-images/51-100/65.png)
